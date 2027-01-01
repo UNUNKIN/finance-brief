@@ -106,9 +106,12 @@ def summarize_news_with_gemini(news_items: list[dict], api_key: str) -> list[dic
     if not api_key or not news_items:
         return []
 
-    prompt = (
-        "你是財經編輯。請從以下過去 24 小時新聞中去重、排除純喊單/傳聞/內容農場，"
-        "依權重排序（1總體與央行、2跨市場與資金、3產業與龍頭、4系統性風險），最多挑 10 則，不足則少於 10 則不湊數。"
+prompt = (
+        "你是專業財經編輯。請從以下過去 24 小時新聞中去重、排除純喊單/傳聞/內容農場，"
+        "依權重排序（第一權重：總體經濟與央行政策、第二權重：跨市場價格與資金流向、第三權重：產業結構與龍頭基本面、第四權重：系統性風險與意外衝擊），"
+        "最多挑 10 則，不足則少於 10 則不湊數。\n"
+        "【語言要求】：若原始新聞標題或內容為英文，請務必將 title 與 summary 翻譯成自然、專業的繁體中文（台灣慣用財經術語，可保留必要專有名詞或公司縮寫，例如 Fed、CPI、NVDA）；"
+        "weight 欄位也請用繁體中文標籤（例如「第一權重：總體經濟與央行政策」）。\n"
         "只輸出 JSON 陣列，每筆包含：weight, title, summary, source_name, url。\n"
         f"新聞資料：{json.dumps(news_items, ensure_ascii=False)}"
     )
