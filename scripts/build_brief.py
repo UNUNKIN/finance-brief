@@ -22,6 +22,19 @@ CANDIDATE_MODELS = [
     "gemini-2.0-flash",
 ]
 
+INDEX_NAMES = [
+    "標普 500（S&P 500）",
+    "那斯達克綜合（Nasdaq）",
+    "道瓊工業（Dow Jones）",
+    "日經 225（Nikkei 225）",
+    "台股加權指數（TAIEX）",
+    "歐股主要指數",
+]
+
+
+def is_weekend_taipei(now: dt.datetime) -> bool:
+    return now.weekday() >= 5
+
 
 def fetch_news(hours: int = 24) -> list[dict]:
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)
@@ -45,8 +58,9 @@ def fetch_news(hours: int = 24) -> list[dict]:
     return items[:40]
 
 
-def fetch_fx_and_btc() -> dict:
-    data = {}
+def fetch_market_data() -> dict:
+    data: dict = {"indices": {}}
+
     try:
         r = requests.get("https://api.frankfurter.app/latest?from=USD&to=JPY,EUR", timeout=15)
         r.raise_for_status()
@@ -68,6 +82,8 @@ def fetch_fx_and_btc() -> dict:
         data["BTC_24H"] = btc.get("usd_24h_change")
     except Exception as e:
         print(f"BTC error: {e}")
+
+    # 預留指數更新槽位：若未接入即時報價或遇假日，保留最近一次收盤結果
     return data
 
 
@@ -141,10 +157,67 @@ def summarize_news_with_gemini(news_items: list[dict], api_key: str) -> list[dic
     return []
 
 
+def update_index_cards_for_holiday(html: str, now: dt.datetime, indices_data: dict) -> str:
+    holiday_label = "週末休市・最近收盤" if is_weekend_taipei(now) else "休市／假日・最近收盤"
+
+    for name in INDEX_NAMES:
+        escaped_name = re.escape(name)
+        card_pattern = re.compile(
+            rf'(<article class="asset-card">\s*<div class="asset-name">{escaped_name}</div>)(.*?)(</article>)',
+            re.DOTALL,
+        )
+        match = card_pattern.search(html)
+        if not match:
+            continue
+
+        prefix, body, suffix = match.group(1), match.group(2), match.group(3)
+        info = indices_data.get(name)
+
+        if info and info.get("close") is not None:
+            close_txt = str(info["close"])
+            chg_txt = str(info.get("change", "—"))
+            ref_txt = str(info.get("as_of", "最近交易日收盤"))
+            note_txt = str(info.get("note", "最近一次收盤結果"))
+            body = re.sub(r'(<div class="asset-ref">)[^<]*(</div>)', rf"\g<1>{ref_txt}\g<2>", body, count=1)
+            body = re.sub(
+                r'(<div class="asset-val)[^"]*(")[^>]*>[^<]*(</div>)',
+                rf"\g<1>\g<2>>{close_txt}\g<3>",
+                body,
+                count=1,
+            )
+            body = re.sub(
+                r'(<div class="asset-chg)[^"]*(")[^>]*>[^<]*(</div>)',
+                rf"\g<1> muted\g<2>>{chg_txt}\g<3>",
+                body,
+                count=1,
+            )
+            body = re.sub(r'(<div class="asset-note">)[^<]*(</div>)', rf"\g<1>{note_txt}\g<2>", body, count=1)
+        else:
+            # 保留既有最近收盤值；若原本顯示「查無即時收盤」，改標註假日／最近收盤參考
+            body = body.replace(">查無即時收盤<", f">{holiday_label}<")
+            if "假日或休市期間" not in body:
+                body = re.sub(
+                    r'(<div class="asset-note">)([^<]*)(</div>)',
+                    lambda m: (
+                        f"{m.group(1)}{m.group(2)}（{holiday_label}，顯示最近一次收盤結果）{m.group(3)}"
+                        if "最近" not in m.group(2)
+                        else m.group(0)
+                    ),
+                    body,
+                    count=1,
+                )
+
+        html = html[: match.start()] + prefix + body + suffix + html[match.end() :]
+
+    return html
+
+
 def update_timestamp_and_cards(html: str, now: dt.datetime, market: dict) -> str:
     window_start = now - dt.timedelta(hours=24)
     stamp = f"{window_start:%Y-%m-%d %H:%M} ～ {now:%Y-%m-%d %H:%M}（Asia/Taipei）"
     html = re.sub(r"檢索範圍：[^<]+</div>", f"檢索範圍：{stamp}</div>", html, count=1)
+
+    html = update_index_cards_for_holiday(html, now, market.get("indices", {}))
 
     if market.get("BTC_USD") is not None:
         btc_val = f"${market['BTC_USD']:,.2f}"
@@ -191,7 +264,7 @@ def main() -> None:
     now = dt.datetime.now(TZ)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
-    market = fetch_fx_and_btc()
+    market = fetch_market_data()
     raw_news = fetch_news(hours=24)
 
     curated_news = []
