@@ -16,6 +16,13 @@ RSS_FEEDS = [
     "https://www.cna.com.tw/rss/aie.aspx",
 ]
 
+CANDIDATE_MODELS = [
+    "gemini-3-5-flash",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+]
+
+
 def fetch_news(hours: int = 24) -> list[dict]:
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)
     items = []
@@ -37,21 +44,18 @@ def fetch_news(hours: int = 24) -> list[dict]:
             print(f"RSS error ({url}): {e}")
     return items[:40]
 
+
 def fetch_fx_and_btc() -> dict:
     data = {}
-    # 匯率（免 Key 範例：Frankfurter；USD/TWD 視來源支援度可能需要備援 API）
     try:
         r = requests.get("https://api.frankfurter.app/latest?from=USD&to=JPY,EUR", timeout=15)
         r.raise_for_status()
         rates = r.json().get("rates", {})
-        usd_jpy = rates.get("JPY")
-        eur_usd = round(1 / rates["EUR"], 4) if rates.get("EUR") else None
-        data["USD/JPY"] = usd_jpy
-        data["EUR/USD"] = eur_usd
+        data["USD/JPY"] = rates.get("JPY")
+        data["EUR/USD"] = round(1 / rates["EUR"], 4) if rates.get("EUR") else None
     except Exception as e:
         print(f"FX error: {e}")
 
-    # 比特幣（CoinGecko 公開行情）
     try:
         r = requests.get(
             "https://api.coingecko.com/api/v3/simple/price",
@@ -66,30 +70,73 @@ def fetch_fx_and_btc() -> dict:
         print(f"BTC error: {e}")
     return data
 
+
+def discover_gemini_models(api_key: str) -> list[str]:
+    preferred = []
+    env_model = os.getenv("GEMINI_MODEL", "").strip()
+    if env_model:
+        preferred.append(env_model.removeprefix("models/"))
+    for m in CANDIDATE_MODELS:
+        if m not in preferred:
+            preferred.append(m)
+
+    try:
+        resp = requests.get(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}",
+            timeout=20,
+        )
+        resp.raise_for_status()
+        models = resp.json().get("models", [])
+        available = []
+        for m in models:
+            name = str(m.get("name", "")).removeprefix("models/")
+            methods = m.get("supportedGenerationMethods", [])
+            if "generateContent" in methods and "flash" in name.lower():
+                available.append(name)
+        for name in available:
+            if name not in preferred:
+                preferred.append(name)
+    except Exception as e:
+        print(f"ListModels warning: {e}")
+
+    return preferred
+
+
 def summarize_news_with_gemini(news_items: list[dict], api_key: str) -> list[dict]:
     if not api_key or not news_items:
         return []
-    prompt = f"""
-你是財經編輯。請從以下過去 24 小時新聞中去重、排除純喊單/傳聞/內容農場，
-依權重排序（1總體與央行、2跨市場與資金、3產業與龍頭、4系統性風險），最多挑 10 則，不足則少於 10 則不湊數。
-只輸出 JSON 陣列，每筆包含：weight, title, summary, source_name, url。
-新聞資料：{json.dumps(news_items, ensure_ascii=False)}
-"""
-    endpoint = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={api_key}"
+
+    prompt = (
+        "你是財經編輯。請從以下過去 24 小時新聞中去重、排除純喊單/傳聞/內容農場，"
+        "依權重排序（1總體與央行、2跨市場與資金、3產業與龍頭、4系統性風險），最多挑 10 則，不足則少於 10 則不湊數。"
+        "只輸出 JSON 陣列，每筆包含：weight, title, summary, source_name, url。\n"
+        f"新聞資料：{json.dumps(news_items, ensure_ascii=False)}"
     )
-    resp = requests.post(
-        endpoint,
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-    match = re.search(r"\[[\s\S]*\]", text)
-    if not match:
-        return []
-    return json.loads(match.group(0))
+    payload = {"contents": [{"parts": [{"text": prompt}]}]}
+
+    for model in discover_gemini_models(api_key):
+        endpoint = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={api_key}"
+        )
+        try:
+            resp = requests.post(endpoint, json=payload, timeout=30)
+            if resp.status_code == 404:
+                print(f"Model {model} returned 404, trying next...")
+                continue
+            resp.raise_for_status()
+            parts = resp.json()["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts)
+            match = re.search(r"\[[\s\S]*\]", text)
+            if not match:
+                return []
+            print(f"Using Gemini model: {model}")
+            return json.loads(match.group(0))
+        except Exception as e:
+            print(f"Gemini error on {model}: {e}")
+
+    return []
+
 
 def update_timestamp_and_cards(html: str, now: dt.datetime, market: dict) -> str:
     window_start = now - dt.timedelta(hours=24)
@@ -115,6 +162,7 @@ def update_timestamp_and_cards(html: str, now: dt.datetime, market: dict) -> str
         )
     return html
 
+
 def render_news_html(news_list: list[dict]) -> str:
     if not news_list:
         return ""
@@ -122,8 +170,8 @@ def render_news_html(news_list: list[dict]) -> str:
     for i, n in enumerate(news_list[:10], start=1):
         title = str(n.get("title", "")).replace("<", "&lt;")
         summary = str(n.get("summary", "")).replace("<", "&lt;")
-        weight = str(n.get("weight", "重點"))
-        url = str(n.get("url", "#"))
+        weight = str(n.get("weight", "重點")).replace("<", "&lt;")
+        url = str(n.get("url", "#")).replace('"', "&quot;")
         source = str(n.get("source_name", "來源連結")).replace("<", "&lt;")
         blocks.append(f"""        <article class="news-item">
           <span class="badge">{weight}</span>
@@ -135,13 +183,22 @@ def render_news_html(news_list: list[dict]) -> str:
         </article>""")
     return "\n".join(blocks)
 
+
 def main() -> None:
     now = dt.datetime.now(TZ)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
     market = fetch_fx_and_btc()
     raw_news = fetch_news(hours=24)
-    curated_news = summarize_news_with_gemini(raw_news, api_key)
+
+    curated_news = []
+    if api_key and raw_news:
+        try:
+            curated_news = summarize_news_with_gemini(raw_news, api_key)
+        except Exception as e:
+            print(f"Summarize fallback: {e}")
+    elif not api_key:
+        print("Info: GEMINI_API_KEY not set; skipping AI news curation.")
 
     html_path = Path("index.html")
     html = html_path.read_text(encoding="utf-8")
@@ -157,6 +214,7 @@ def main() -> None:
         )
 
     html_path.write_text(html, encoding="utf-8")
+
 
 if __name__ == "__main__":
     main()
