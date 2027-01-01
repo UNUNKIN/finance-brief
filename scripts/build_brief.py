@@ -106,7 +106,7 @@ def summarize_news_with_gemini(news_items: list[dict], api_key: str) -> list[dic
     if not api_key or not news_items:
         return []
 
-prompt = (
+    prompt = (
         "你是專業財經編輯。請從以下過去 24 小時新聞中去重、排除純喊單/傳聞/內容農場，"
         "依權重排序（第一權重：總體經濟與央行政策、第二權重：跨市場價格與資金流向、第三權重：產業結構與龍頭基本面、第四權重：系統性風險與意外衝擊），"
         "最多挑 10 則，不足則少於 10 則不湊數。\n"
