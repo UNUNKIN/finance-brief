@@ -23,12 +23,18 @@ CANDIDATE_MODELS = [
 ]
 
 INDEX_NAMES = [
-    "標普 500（S&P 500）",
-    "那斯達克綜合（Nasdaq）",
-    "道瓊工業（Dow Jones）",
-    "日經 225（Nikkei 225）",
-    "台股加權指數（TAIEX）",
-    "歐股主要指數",
+    "S&P 500",
+    "Nasdaq",
+    "道瓊",
+    "英國（FTSE 100）",
+    "法國（CAC 40）",
+    "德國（DAX）",
+    "上海（上證指數）",
+    "深圳（深證成指）",
+    "港股（恆生指數）",
+    "台灣（加權指數）",
+    "日本（日經 225）",
+    "韓國（KOSPI）",
 ]
 
 
@@ -59,7 +65,7 @@ def fetch_news(hours: int = 24) -> list[dict]:
 
 
 def fetch_market_data() -> dict:
-    data: dict = {"indices": {}}
+    data: dict = {"indices": {}, "commodities": {}}
 
     try:
         r = requests.get("https://api.frankfurter.app/latest?from=USD&to=JPY,EUR", timeout=15)
@@ -83,7 +89,6 @@ def fetch_market_data() -> dict:
     except Exception as e:
         print(f"BTC error: {e}")
 
-    # 預留指數更新槽位：若未接入即時報價或遇假日，保留最近一次收盤結果
     return data
 
 
@@ -157,59 +162,32 @@ def summarize_news_with_gemini(news_items: list[dict], api_key: str) -> list[dic
     return []
 
 
-def update_index_cards_for_holiday(html: str, now: dt.datetime, indices_data: dict) -> str:
-    holiday_label = "週末休市・最近收盤" if is_weekend_taipei(now) else "休市／假日・最近收盤"
-
-    for name in INDEX_NAMES:
-        escaped_name = re.escape(name)
-        card_pattern = re.compile(
-            rf'(<article class="asset-card">\s*<div class="asset-name">{escaped_name}</div>)(.*?)(</article>)',
-            re.DOTALL,
-        )
-        match = card_pattern.search(html)
-        if not match:
-            continue
-
-        prefix, body, suffix = match.group(1), match.group(2), match.group(3)
-        info = indices_data.get(name)
-
-        if info and info.get("close") is not None:
-            close_txt = str(info["close"])
-            chg_txt = str(info.get("change", "—"))
-            ref_txt = str(info.get("as_of", "最近交易日收盤"))
-            note_txt = str(info.get("note", "最近一次收盤結果"))
-            body = re.sub(r'(<div class="asset-ref">)[^<]*(</div>)', rf"\g<1>{ref_txt}\g<2>", body, count=1)
-            body = re.sub(
-                r'(<div class="asset-val)[^"]*(")[^>]*>[^<]*(</div>)',
-                rf"\g<1>\g<2>>{close_txt}\g<3>",
-                body,
-                count=1,
-            )
-            body = re.sub(
-                r'(<div class="asset-chg)[^"]*(")[^>]*>[^<]*(</div>)',
-                rf"\g<1> muted\g<2>>{chg_txt}\g<3>",
-                body,
-                count=1,
-            )
-            body = re.sub(r'(<div class="asset-note">)[^<]*(</div>)', rf"\g<1>{note_txt}\g<2>", body, count=1)
-        else:
-            # 保留既有最近收盤值；若原本顯示「查無即時收盤」，改標註假日／最近收盤參考
-            body = body.replace(">查無即時收盤<", f">{holiday_label}<")
-            if "假日或休市期間" not in body:
-                body = re.sub(
-                    r'(<div class="asset-note">)([^<]*)(</div>)',
-                    lambda m: (
-                        f"{m.group(1)}{m.group(2)}（{holiday_label}，顯示最近一次收盤結果）{m.group(3)}"
-                        if "最近" not in m.group(2)
-                        else m.group(0)
-                    ),
-                    body,
-                    count=1,
-                )
-
-        html = html[: match.start()] + prefix + body + suffix + html[match.end() :]
-
-    return html
+def update_asset_card(
+    html: str,
+    name: str,
+    val: str | None = None,
+    chg: str | None = None,
+    ref: str | None = None,
+    note: str | None = None,
+) -> str:
+    pattern = re.compile(
+        rf'(<article class="asset-card">\s*<div class="asset-name">{re.escape(name)}</div>)(.*?)(</article>)',
+        re.DOTALL,
+    )
+    m = pattern.search(html)
+    if not m:
+        return html
+    prefix, body, suffix = m.group(1), m.group(2), m.group(3)
+    if ref:
+        body = re.sub(r'(<div class="asset-ref">)[^<]*(</div>)', rf"\g<1>{ref}\g<2>", body, count=1)
+    if val:
+        body = re.sub(r'(<div class="asset-val)[^"]*(")[^>]*>[^<]*(</div>)', rf"\g<1>\g<2>>{val}\g<3>", body, count=1)
+    if chg:
+        cls = "up" if chg.startswith("+") else ("down" if chg.startswith("-") else "muted")
+        body = re.sub(r'(<div class="asset-chg)[^"]*(")[^>]*>[^<]*(</div>)', rf"\g<1> {cls}\g<2>>{chg}\g<3>", body, count=1)
+    if note:
+        body = re.sub(r'(<div class="asset-note">)[^<]*(</div>)', rf"\g<1>{note}\g<2>", body, count=1)
+    return html[: m.start()] + prefix + body + suffix + html[m.end() :]
 
 
 def update_timestamp_and_cards(html: str, now: dt.datetime, market: dict) -> str:
@@ -217,25 +195,41 @@ def update_timestamp_and_cards(html: str, now: dt.datetime, market: dict) -> str
     stamp = f"{window_start:%Y-%m-%d %H:%M} ～ {now:%Y-%m-%d %H:%M}（Asia/Taipei）"
     html = re.sub(r"檢索範圍：[^<]+</div>", f"檢索範圍：{stamp}</div>", html, count=1)
 
-    html = update_index_cards_for_holiday(html, now, market.get("indices", {}))
+    holiday_tag = "週末休市・最近收盤" if is_weekend_taipei(now) else "假日／休市・最近收盤"
+    for name in INDEX_NAMES:
+        info = market.get("indices", {}).get(name)
+        if info and info.get("close") is not None:
+            html = update_asset_card(
+                html,
+                name,
+                val=str(info["close"]),
+                chg=str(info.get("change", "—")),
+                ref=str(info.get("as_of", "最近交易日收盤")),
+                note=info.get("note"),
+            )
+        else:
+            html = html.replace(">查無即時收盤<", f">{holiday_tag}<")
+
+    if market.get("USD/JPY") is not None:
+        html = update_asset_card(html, "USD / JPY", val=f"{market['USD/JPY']:.2f}", ref="Frankfurter 即時參考")
+    if market.get("EUR/USD") is not None:
+        html = update_asset_card(html, "EUR / USD", val=f"{market['EUR/USD']:.4f}", ref="Frankfurter 即時參考")
 
     if market.get("BTC_USD") is not None:
         btc_val = f"${market['BTC_USD']:,.2f}"
-        html = re.sub(
-            r'(<div class="asset-name">比特幣（BTC / USD）</div>[\s\S]*?<div class="asset-val">)[^<]+(</div>)',
-            rf"\g<1>{btc_val}\g<2>",
+        chg_txt = f"{market['BTC_24H']:+.2f}%（24h）" if market.get("BTC_24H") is not None else None
+        html = update_asset_card(html, "比特幣（BTC / USD）", val=btc_val, chg=chg_txt, ref="CoinGecko 即時參考")
+
+    for name, info in market.get("commodities", {}).items():
+        html = update_asset_card(
             html,
-            count=1,
+            name,
+            val=info.get("price"),
+            chg=info.get("change"),
+            ref=info.get("as_of"),
+            note=info.get("note"),
         )
-    if market.get("BTC_24H") is not None:
-        chg = market["BTC_24H"]
-        chg_txt = f"{chg:+.2f}%（24h）"
-        html = re.sub(
-            r'(<div class="asset-name">比特幣（BTC / USD）</div>[\s\S]*?<div class="asset-chg [^"]+">)[^<]+(</div>)',
-            rf"\g<1>{chg_txt}\g<2>",
-            html,
-            count=1,
-        )
+
     return html
 
 
