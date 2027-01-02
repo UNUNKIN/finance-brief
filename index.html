@@ -3,36 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>每日財經簡報｜2027-01-01</title>
+  <title>每日財經簡報｜2027-01-02</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --up: #22c55e;
-      --down: #ef4444;
-      --warn: #f59e0b;
+      --bg: #f6f1e7;
+      --card: #fcf9f2;
+      --card-border: #d8cebc;
+      --text: #221f1a;
+      --muted: #6b6257;
+      --accent: #14532d;
+      --up: #15803d;
+      --down: #991b1b;
+      --warn: #b45309;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      font-family: Georgia, "Noto Serif TC", "Times New Roman", serif;
+      line-height: 1.68;
     }
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 32px 22px 72px;
     }
     header {
-      border-bottom: 1px solid var(--card-border);
-      padding-bottom: 18px;
-      margin-bottom: 28px;
+      border-top: 3px solid var(--text);
+      border-bottom: 1px solid var(--text);
+      padding: 16px 0;
+      margin-bottom: 32px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -41,114 +42,119 @@
     }
     h1 {
       margin: 0;
-      font-size: 1.65rem;
-      letter-spacing: 0.02em;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
-    .meta {
+    .meta, .muted {
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
-    section {
-      margin-bottom: 34px;
-    }
+    section { margin-bottom: 36px; }
     h2 {
-      font-size: 1.2rem;
-      margin: 0 0 14px;
+      font-size: 1.18rem;
       color: var(--accent);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 6px;
+      margin: 0 0 14px;
     }
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
       gap: 14px;
     }
-    .asset-card {
+    .asset-card-link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+    .asset-card-link .asset-card {
+      height: 100%;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .asset-card-link:hover .asset-card {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .asset-card, .news-item {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
+      border-radius: 2px;
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    .asset-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .asset-name { font-size: 0.95rem; font-weight: 700; }
     .asset-ref {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
     .asset-val {
       font-size: 1.38rem;
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
     .asset-chg {
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
     .asset-note {
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      border-top: 1px solid var(--card-border);
+      margin-top: 6px;
       padding-top: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+    .chart-hint {
       margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
-    .up { color: var(--up); font-weight: 600; }
-    .down { color: var(--down); font-weight: 600; }
-    .muted { color: var(--muted); }
-    .news-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .news-item {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 16px 20px;
-    }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .news-list { display: flex; flex-direction: column; gap: 14px; }
     .badge {
       display: inline-block;
-      font-size: 0.78rem;
+      width: fit-content;
+      font-size: 0.76rem;
       padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      margin-right: 8px;
       font-weight: 600;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
-    .news-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin: 8px 0 6px;
-    }
+    .news-title { font-size: 1.08rem; font-weight: 700; margin: 4px 0 6px; }
     .news-links a {
       color: var(--accent);
-      text-decoration: none;
+      text-decoration: underline;
       margin-right: 14px;
       font-size: 0.9rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
-    .news-links a:hover { text-decoration: underline; }
     .notice {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 0.92rem;
+      background: #f2ead8;
+      border-left: 3px solid var(--warn);
+      color: var(--text);
+      padding: 11px 15px;
+      font-size: 0.9rem;
       margin-bottom: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
     footer {
-      margin-top: 36px;
+      margin-top: 40px;
       color: var(--muted);
       font-size: 0.85rem;
       border-top: 1px solid var(--card-border);
       padding-top: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
     }
   </style>
 </head>
@@ -157,252 +163,344 @@
     <header>
       <div>
         <h1>每日財經簡報</h1>
-        <div class="meta">檢索範圍：2027-01-01 08:37 ～ 2027-01-02 08:37（Asia/Taipei）</div>
+        <div class="meta">檢索範圍：2027-01-01 16:45 ～ 2027-01-02 16:45（Asia/Taipei）</div>
       </div>
-      <div class="meta">基準日：2027 年 1 月 1 日（元旦休市參考）</div>
+      <div class="meta">基準日：2027 年 1 月 2 日（假日／休市・最近收盤）</div>
     </header>
 
     <section>
-      <h2>1. 全球各大股市指數</h2>
+      <h2>1. 全球各大股市指數（最近收盤）</h2>
       <div class="card-grid">
-        <article class="asset-card">
-          <div class="asset-name">標普 500（S&amp;P 500）</div>
-          <div class="asset-ref">2026/12/31 收盤</div>
-          <div class="asset-val">7,265.61</div>
-          <div class="asset-chg down">-0.90%</div>
-          <div class="asset-note">連 4 日收黑；2026 全年 +6.1%</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">那斯達克綜合（Nasdaq）</div>
-          <div class="asset-ref">2026/12/31 收盤</div>
-          <div class="asset-val">24,493.17</div>
-          <div class="asset-chg down">-0.96%</div>
-          <div class="asset-note">科技權值承壓；2026 全年 +5.38%（週末休市・最近收盤，顯示最近一次收盤結果）</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">道瓊工業（Dow Jones）</div>
-          <div class="asset-ref">2026/12/31 收盤</div>
-          <div class="asset-val">49,520.78</div>
-          <div class="asset-chg down">-0.88%</div>
-          <div class="asset-note">2026 全年 +3.03%（週末休市・最近收盤，顯示最近一次收盤結果）</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">日經 225（Nikkei 225）</div>
-          <div class="asset-ref">2026 年底／元旦前夕參考</div>
-          <div class="asset-val">60,295.21</div>
-          <div class="asset-chg up">+0.6%（開盤參考）</div>
-          <div class="asset-note">實際收盤依日交所休市與最新報價為準（週末休市・最近收盤，顯示最近一次收盤結果）</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">台股加權指數（TAIEX）</div>
-          <div class="asset-ref">元旦休市</div>
-          <div class="asset-val muted">週末休市・最近收盤</div>
-          <div class="asset-chg muted">—</div>
-          <div class="asset-note">檢索期間未取得完整最新收盤報價（週末休市・最近收盤，顯示最近一次收盤結果）</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">歐股主要指數</div>
-          <div class="asset-ref">元旦休市</div>
-          <div class="asset-val muted">週末休市・最近收盤</div>
-          <div class="asset-chg muted">—</div>
-          <div class="asset-note">檢索期間未取得完整最新收盤報價（週末休市・最近收盤，顯示最近一次收盤結果）</div>
-        </article>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=SPX" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">S&amp;P 500</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">7,265.61</div>
+            <div class="asset-chg down">-0.90%</div>
+            <div class="asset-note">2026 全年 +6.14%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=NASDAQ:IXIC" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">Nasdaq</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">24,493.17</div>
+            <div class="asset-chg down">-0.96%</div>
+            <div class="asset-note">2026 全年 +5.38%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=DJ:DJI" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">道瓊</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">49,520.78</div>
+            <div class="asset-chg down">-0.88%</div>
+            <div class="asset-note">2026 全年 +3.03%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:UKX" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">英國（FTSE 100）</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">10,960.29</div>
+            <div class="asset-chg up">+0.11%</div>
+            <div class="asset-note">前收 10,948.63；2026 全年 +10.4%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:CAC40" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">法國（CAC 40）</div>
+            <div class="asset-ref">2026 年底收盤參考</div>
+            <div class="asset-val">8,149.50</div>
+            <div class="asset-chg muted">假日／休市參考</div>
+            <div class="asset-note">最近一次收盤紀錄</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=XETR:DAX" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">德國（DAX）</div>
+            <div class="asset-ref">2026 年底收盤參考</div>
+            <div class="asset-val">24,490.41</div>
+            <div class="asset-chg muted">假日／休市參考</div>
+            <div class="asset-note">最近一次收盤紀錄</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=SSE:000001" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">上海（上證指數）</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">3,610.97</div>
+            <div class="asset-chg up">+0.76%</div>
+            <div class="asset-note">2026 全年 -9.02%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=SZSE:399001" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">深圳（深證成指）</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">10,497.77</div>
+            <div class="asset-chg muted">假日／休市參考</div>
+            <div class="asset-note">2026 全年 -22.38%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=HSI:HSI" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">港股（恆生指數）</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">22,773.48</div>
+            <div class="asset-chg up">+0.22%</div>
+            <div class="asset-note">2026 全年 -11%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TWSE:TAIEX" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">台灣（加權指數）</div>
+            <div class="asset-ref">2026/12/31 封關收盤</div>
+            <div class="asset-val">38,835.27</div>
+            <div class="asset-chg down">-0.62%</div>
+            <div class="asset-note">較前收 39,075.91 下跌 240.64 點</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:NI225" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">日本（日經 225）</div>
+            <div class="asset-ref">2026/12/30 封關收盤</div>
+            <div class="asset-val">61,060.46</div>
+            <div class="asset-chg up">+0.50%</div>
+            <div class="asset-note">2026 全年 +21.3%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=KRX:KOSPI" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">韓國（KOSPI）</div>
+            <div class="asset-ref">2026/12/30 封關收盤</div>
+            <div class="asset-val">5,177.80</div>
+            <div class="asset-chg down">-1.16%</div>
+            <div class="asset-note">2026 全年 +22.9%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
       </div>
     </section>
 
     <section>
-      <h2>2. 債市：美債殖利率曲線（短天期至長天期）</h2>
+      <h2>2. 債市：美國公債殖利率</h2>
       <div class="card-grid">
-        <article class="asset-card">
-          <div class="asset-name">美債 1 個月殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">4.37%</div>
-          <div class="asset-chg up">+4 bps</div>
-          <div class="asset-note">短端票券殖利率</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 3 個月殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">4.46%</div>
-          <div class="asset-chg muted">0 bps</div>
-          <div class="asset-note">短端基準利率參考</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 6 個月殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">4.66%</div>
-          <div class="asset-chg up">+4 bps</div>
-          <div class="asset-note">半年期國庫券</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 1 年期殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">4.82%</div>
-          <div class="asset-chg up">+8 bps</div>
-          <div class="asset-note">一年期公債</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 2 年期殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">4.98%</div>
-          <div class="asset-chg up">+15 bps</div>
-          <div class="asset-note">政策利率敏感指標</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 5 年期殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">5.04%</div>
-          <div class="asset-chg up">+17 bps</div>
-          <div class="asset-note">中期公債殖利率</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 10 年期殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">5.21%</div>
-          <div class="asset-chg up">+15 bps</div>
-          <div class="asset-note">全球無風險利率錨定</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 20 年期殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">5.62%</div>
-          <div class="asset-chg up">+12 bps</div>
-          <div class="asset-note">長天期公債</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">美債 30 年期殖利率</div>
-          <div class="asset-ref">2026/12/31 參考</div>
-          <div class="asset-val">5.59%</div>
-          <div class="asset-chg up">+12 bps</div>
-          <div class="asset-note">超長端公債</div>
-        </article>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:US03MY" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">三個月</div>
+            <div class="asset-ref">2026/12/31 參考</div>
+            <div class="asset-val">4.46%</div>
+            <div class="asset-chg muted">0 bps</div>
+            <div class="asset-note">短端基準利率參考</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:US05Y" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">5 年</div>
+            <div class="asset-ref">2026/12/31 參考</div>
+            <div class="asset-val">5.04%</div>
+            <div class="asset-chg up">+17 bps</div>
+            <div class="asset-note">中期公債殖利率</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:US10Y" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">10 年</div>
+            <div class="asset-ref">2026/12/31 參考</div>
+            <div class="asset-val">5.21%</div>
+            <div class="asset-chg up">+15 bps</div>
+            <div class="asset-note">2001 年以來首見年終站上 5%</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:US20Y" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">20 年</div>
+            <div class="asset-ref">2026/12/31 參考</div>
+            <div class="asset-val">5.62%</div>
+            <div class="asset-chg up">+12 bps</div>
+            <div class="asset-note">長天期公債殖利率</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
       </div>
     </section>
 
     <section>
       <h2>3. 外匯</h2>
       <div class="card-grid">
-        <article class="asset-card">
-          <div class="asset-name">USD / TWD</div>
-          <div class="asset-ref">2026 年底參考</div>
-          <div class="asset-val">33.121</div>
-          <div class="asset-chg muted">前日 % 未完整列出</div>
-          <div class="asset-note">1 美元兌新台幣</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">USD / JPY</div>
-          <div class="asset-ref">2026 年底參考</div>
-          <div class="asset-val">162.5</div>
-          <div class="asset-chg muted">前日 % 未完整列出</div>
-          <div class="asset-note">1 美元兌日圓</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">EUR / USD</div>
-          <div class="asset-ref">2026 年底參考</div>
-          <div class="asset-val">1.059</div>
-          <div class="asset-chg muted">前日 % 未完整列出</div>
-          <div class="asset-note">1 歐元兌美元</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">JPY / TWD</div>
-          <div class="asset-ref">交叉匯率估算</div>
-          <div class="asset-val">0.2038</div>
-          <div class="asset-chg muted">前日 % 未完整列出</div>
-          <div class="asset-note">1 日圓兌新台幣（以 33.121 / 162.5 換算）</div>
-        </article>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=FX_IDC:USDTWD" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">USD / TWD</div>
+            <div class="asset-ref">2026/12/31 參考</div>
+            <div class="asset-val">33.121</div>
+            <div class="asset-chg muted">前日 % 未完整列出</div>
+            <div class="asset-note">1 美元兌新台幣</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=FX_IDC:USDJPY" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">USD / JPY</div>
+            <div class="asset-ref">2026 年底參考</div>
+            <div class="asset-val">162.5</div>
+            <div class="asset-chg muted">前日 % 未完整列出</div>
+            <div class="asset-note">1 美元兌日圓</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=FX_IDC:EURUSD" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">EUR / USD</div>
+            <div class="asset-ref">2026 年底參考</div>
+            <div class="asset-val">1.059</div>
+            <div class="asset-chg muted">前日 % 未完整列出</div>
+            <div class="asset-note">1 歐元兌美元</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=FX_IDC:JPYTWD" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">JPY / TWD</div>
+            <div class="asset-ref">交叉匯率估算</div>
+            <div class="asset-val">0.2038</div>
+            <div class="asset-chg muted">前日 % 未完整列出</div>
+            <div class="asset-note">1 日圓兌新台幣（以 33.121 / 162.5 換算）</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
       </div>
     </section>
 
     <section>
       <h2>4. 商品與原物料</h2>
       <div class="card-grid">
-        <article class="asset-card">
-          <div class="asset-name">石油（WTI 原油）</div>
-          <div class="asset-ref">2026 年底參考</div>
-          <div class="asset-val">$80.55</div>
-          <div class="asset-chg up">+5.5%</div>
-          <div class="asset-note">受美伊衝突升溫支撐</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">黃金（Gold）</div>
-          <div class="asset-ref">2026 年度回顧參考</div>
-          <div class="asset-val muted">查無單日報價</div>
-          <div class="asset-chg muted">前日 % 未取得</div>
-          <div class="asset-note">2026 全年約 -17%（年初曾觸及 $5,595）</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">白銀（Silver）</div>
-          <div class="asset-ref">2026 年底參考</div>
-          <div class="asset-val muted">查無單日報價</div>
-          <div class="asset-chg up">+5.6%（近期反彈參考）</div>
-          <div class="asset-note">隨金屬與關稅題材擺盪</div>
-        </article>
-        <article class="asset-card">
-          <div class="asset-name">銅（精煉銅期貨）</div>
-          <div class="asset-ref">12/31 結算參考</div>
-          <div class="asset-val">$6.0310 / lb</div>
-          <div class="asset-chg up">+10.06%</div>
-          <div class="asset-note">受美國 15% 關稅生效刺激</div>
-        </article>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:USOIL" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">石油（WTI 原油）</div>
+            <div class="asset-ref">2026/12/31 收盤參考</div>
+            <div class="asset-val">$80.87</div>
+            <div class="asset-chg up">+5.91%</div>
+            <div class="asset-note">較前日 +4.51 美元；假日顯示最近收盤</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:GOLD" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">黃金（Gold）</div>
+            <div class="asset-ref">2026/12/31 收盤參考</div>
+            <div class="asset-val">$3,583.10</div>
+            <div class="asset-chg up">+1.71%</div>
+            <div class="asset-note">較前日 +61.45 美元；假日顯示最近收盤</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=TVC:SILVER" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">白銀（Silver）</div>
+            <div class="asset-ref">2026/12/31 收盤參考</div>
+            <div class="asset-val">$42.54</div>
+            <div class="asset-chg up">+4.94%</div>
+            <div class="asset-note">較前日 +2.10 美元；假日顯示最近收盤</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=COMEX:HG1!" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">銅（精煉銅期貨）</div>
+            <div class="asset-ref">2026/12/31 結算參考</div>
+            <div class="asset-val">$6.0310 / lb</div>
+            <div class="asset-chg up">+10.06%</div>
+            <div class="asset-note">前日 5.4795；受關稅題材支撐</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
       </div>
     </section>
 
     <section>
       <h2>5. 加密貨幣：比特幣</h2>
       <div class="card-grid">
-        <article class="asset-card">
-          <div class="asset-name">比特幣（BTC / USD）</div>
-          <div class="asset-ref">2027/01/01 盤中參考</div>
-          <div class="asset-val">$46,649.00</div>
-          <div class="asset-chg down">-5.51%（24h）</div>
-          <div class="asset-note">2026 年底承受 ETF 資金流出壓力</div>
-        </article>
+        <a class="asset-card-link" href="https://www.tradingview.com/chart/?symbol=BITSTAMP:BTCUSD" target="_blank" rel="noopener noreferrer">
+          <article class="asset-card">
+            <div class="asset-name">比特幣（BTC / USD）</div>
+            <div class="asset-ref">最近更新參考</div>
+            <div class="asset-val">$48,915.52</div>
+            <div class="asset-chg down">-0.81%（24h）</div>
+            <div class="asset-note">由排程自動更新；處高波動整理區間</div>
+            <div class="chart-hint">查看線圖 →</div>
+          </article>
+        </a>
       </div>
     </section>
 
     <section>
-      <h2>6. 過去 24 小時財經新聞（共 4 則，依權重排序）</h2>
+      <h2>6. 過去 24 小時財經新聞（共 5 則，依權重排序）</h2>
       <div class="notice">
-        因元旦假期多數市場休市且公開檢索可核對之 24 小時內新聞有限，依「寧缺勿濫」原則僅列出 4 則最具代表性且附有可開啟連結的報導。
+        因元旦假期與週末休市，公開檢索可核對之 24 小時內重大新聞有限，依「寧缺勿濫」原則列出 5 則。
       </div>
       <div class="news-list">
         <article class="news-item">
-          <span class="badge">第四權重：系統性風險與意外衝擊</span>
-          <div class="news-title">1. 川普表示美國已對伊朗發動空襲，伊朗官媒報導德黑蘭等城市傳出爆炸聲</div>
-          <p class="muted" style="margin:0 0 8px;">美國總統川普宣布美國已對伊朗發動空襲，同時伊朗官方媒體報導德黑蘭及其他多個城市傳出爆炸聲，地緣政治緊張情勢急速升溫，對全球金融市場與原油供應構成重大潛在衝擊。</p>
+          <span class="badge">第一權重：總體經濟與央行政策</span>
+          <div class="news-title">1. 美債殖利率全線走升、10 年期收 5.21%，2027 年首季借貸成本墊高</div>
+          <p class="muted" style="margin:0 0 8px;">2 年期升至 4.98%、10 年期達 5.21%、30 年期達 5.59%，市場定價聯準會仍具緊縮壓力，美國財政部預估首季淨借款約 8,000 億美元。</p>
           <div class="news-links">
-            <a href="https://www.cnbc.com/2027/01/01/us-launches-airstrikes-against-iran.html" target="_blank" rel="noopener noreferrer">CNBC</a>
+            <a href="https://ceo.com.pl/en/us-treasury-yields-2026-borrowing-costs-95932/" target="_blank" rel="noopener noreferrer">CEO.com.pl</a>
+          </div>
+        </article>
+        <article class="news-item">
+          <span class="badge">第一權重：總體經濟與央行政策</span>
+          <div class="news-title">2. 美加汽車關稅戰升溫，美方擬調高加拿大汽車及零組件關稅至 35%</div>
+          <p class="muted" style="margin:0 0 8px;">美方對加拿大乘用車與核心零件關稅議題升高，加方警告違反美墨加協定並研擬反制，牽動北美供應鏈成本。</p>
+          <div class="news-links">
+            <a href="https://www.rti.org.tw/news?uid=3&pid=1060889" target="_blank" rel="noopener noreferrer">中央廣播電台 / Rti</a>
           </div>
         </article>
         <article class="news-item">
           <span class="badge">第二權重：跨市場價格與資金流向</span>
-          <div class="news-title">2. 專家預期：數十年來最強聖嬰現象將在 2027 年推升航運與食品價格</div>
-          <p class="muted" style="margin:0 0 8px;">氣象與經濟專家指出，近年來最強的聖嬰現象預計將於 2027 年衝擊全球供應鏈，進一步推高航運成本與糧食價格，恐對全球通膨走勢及跨市場資金配置帶來新變數。</p>
+          <div class="news-title">3. 華爾街 2026 封關收黑，標普 500 全年漲 6.14% 創 2022 年來最弱</div>
+          <p class="muted" style="margin:0 0 8px;">標普 500、那斯達克、道瓊 12 月 31 日同步下跌，全年漲幅明顯收斂，市場聚焦 2027 年初利率與獲利驗證。</p>
           <div class="news-links">
-            <a href="https://www.cnbc.com/2027/01/01/el-nino-shipping-costs-food-prices-2027.html" target="_blank" rel="noopener noreferrer">CNBC</a>
+            <a href="https://admiralmarkets.com/analytics/traders-blog/sp500-2026-annual-gain-6-percent" target="_blank" rel="noopener noreferrer">Admirals</a>
           </div>
         </article>
         <article class="news-item">
           <span class="badge">第三權重：產業結構與龍頭基本面</span>
-          <div class="news-title">3. 中國比亞迪（BYD）面臨競爭加劇，創下六年來最弱銷售成長表現</div>
-          <p class="muted" style="margin:0 0 8px;">受到市場競爭日趨白熱化影響，中國電動車龍頭比亞迪（BYD）公佈了六年來最疲弱的銷售成長數據，凸顯全球新能源車市的價格戰與競爭壓力持續擴大。</p>
+          <div class="news-title">4. 美股與台灣供應鏈焦點：美光連跌、中國車禁令與 AI 載板分歧</div>
+          <p class="muted" style="margin:0 0 8px;">美光近期走勢承壓，美國簽署聯網車輛安全相關規範限制中國車廠赴美；台股方面 AI 伺服器與載板族群進入基本面檢視期。</p>
           <div class="news-links">
-            <a href="https://www.cnbc.com/2027/01/01/chinas-byd-weak-sales-growth-as-competition-intensifies.html" target="_blank" rel="noopener noreferrer">CNBC</a>
+            <a href="https://news.cnyes.com/news/id/6710705" target="_blank" rel="noopener noreferrer">鉅亨網</a>
+            <a href="https://today.line.me/tw/v3/article/vXJjyaj" target="_blank" rel="noopener noreferrer">經濟日報（LINE TODAY）</a>
           </div>
         </article>
         <article class="news-item">
-          <span class="badge">第三權重：產業結構與龍頭基本面</span>
-          <div class="news-title">4. OpenAI、Anthropic、Google 與 Meta 等 AI 企業將受紐約州 RAISE 法案監管</div>
-          <p class="muted" style="margin:0 0 8px;">隨著旨在強化人工智慧安全的紐約州 RAISE 法案正式生效，OpenAI、Anthropic、Google、Meta 等主要 AI 科技巨頭未來在技術部署與安全事故通報上將面臨更嚴格的法規約束。</p>
+          <span class="badge">第四權重：系統性風險與意外衝擊</span>
+          <div class="news-title">5. 地緣政治與資安警戒升溫，油價與企業防護受矚目</div>
+          <p class="muted" style="margin:0 0 8px;">中東局勢與伊朗相關軍事風險支撐能源價格；同時企業監控與資安事件、舊版裝置漏洞提醒機構強化資安預算。</p>
           <div class="news-links">
-            <a href="https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html" target="_blank" rel="noopener noreferrer">CNBC</a>
+            <a href="https://money.udn.com/money/story/5607/9974273" target="_blank" rel="noopener noreferrer">經濟日報</a>
+            <a href="https://news.cnyes.com/news/id/6710705" target="_blank" rel="noopener noreferrer">鉅亨網</a>
           </div>
         </article>
       </div>
     </section>
 
     <footer>
-      本頁為靜態 HTML 範例，可直接存為 <code>index.html</code> 在瀏覽器開啟；匯率與部分休市標的已依最新檢索結果標註。
+      財經雜誌報紙風靜態 HTML，支援點選牌卡查看 TradingView 線圖並相容 <code>scripts/build_brief.py</code>。
     </footer>
   </div>
 </body>
